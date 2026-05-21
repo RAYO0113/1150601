@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建三忠：新手村畢業任務</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 引入像素風字體與質感襯線體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 核心 PPT 視窗規範（1280x720） */
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+            background-color: #060913; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden; 
+            color: #fff;
+            user-select: none;
+        }
+        
+        /* 播放器容器 */
+        .presentation-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            background-color: #0d121d;
+            border: 6px solid #1f2937;
+            overflow: hidden;
+            image-rendering: pixelated;
+            cursor: pointer; /* 點擊任意處可前進 */
+        }
+
+        /* 經典 CRT 電視掃描線與微光呼吸特效覆蓋層 */
+        .presentation-container::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        /* 投影片基礎佈局 */
+        .slide {
+            width: 100%; 
+            height: 100%; 
+            background-color: #0a0f1d; 
+            position: absolute; 
+            top: 0;
+            left: 0;
+            display: none; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            padding: 50px 80px; 
+            font-family: 'Noto Sans TC', sans-serif; 
+            transition: opacity 0.3s ease;
+        }
+
+        /* 當前投影片（帶有過渡 Blip 瞬閃效果） */
+        .slide.active-slide {
+            display: flex;
+            animation: slide-blip 0.35s ease-out;
+        }
+
+        /* 復古 CRT 關機瞬閃切換動畫 */
+        @keyframes slide-blip {
+            0% {
+                opacity: 0.1;
+                transform: scaleY(0.01) scaleX(1);
+                filter: brightness(3);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scaleY(1.2) scaleX(1);
+                filter: brightness(1.5);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: brightness(1);
+            }
+        }
+
+        /* 像素風專屬背景 */
+        .pixel-bg { background-color: #060913; }
+        .pixel-font { font-family: 'Press Start 2P', cursive; color: #38bdf8; letter-spacing: 2px; text-shadow: 0 0 10px rgba(56,189,248,0.5); }
+        
+        /* 標題與段落 */
+        h1, h2, p { margin: 0; z-index: 2; position: relative; }
+        h1 { font-family: 'Noto Serif TC', serif; font-weight: 900; font-size: 60px; color: #ffffff; line-height: 1.3; }
+        h2 { font-size: 36px; color: #9ca3af; font-weight: 500; margin-bottom: 12px; }
+
+        /* 白板分析頁面排版：卡片式架構 */
+        .whiteboard-card {
+            background-color: #111827;
+            border: 4px solid #374151;
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .card-header-badge {
+            background: #1e293b;
+            border: 2px solid #4b5563;
+            padding: 6px 16px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            color: #38bdf8;
+            border-radius: 6px;
+            align-self: flex-start;
+        }
+        .whiteboard-title {
+            font-size: 54px;
+            color: #f59e0b;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+        }
+        .whiteboard-text {
+            font-size: 30px;
+            color: #e5e7eb;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+        .whiteboard-text span {
+            color: #fc8181;
+            border-bottom: 3px dashed #fc8181;
+        }
+
+        /* 句子動畫顯現的控制 CSS (依序淡入與向上微滑) */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            margin-bottom: 15px;
+        }
+        .reveal-item.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 勸說頁面排版 */
+        .persuasion-title { font-size: 46px; color: #f59e0b; font-family: 'Noto Sans TC', sans-serif; font-weight: 900; max-width: 1100px; line-height: 1.4; margin-bottom: 30px; text-shadow: 0 0 15px rgba(245,158,11,0.2); }
+        .comparison-area { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; max-width: 1100px; z-index: 2; }
+        .box { padding: 30px 40px; border-radius: 16px; text-align: left; box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 4px solid transparent; }
+        .box.dont { background-color: #1c1012; border-color: #ef4444; }
+        .box.do { background-color: #0c1c15; border-color: #10b981; }
+        .box .label { font-size: 46px; font-weight: 900; margin-bottom: 12px; font-family: 'Noto Sans TC', sans-serif; }
+        .box.dont .label { color: #ef4444; text-shadow: 0 0 10px rgba(239,68,68,0.4); }
+        .box.do .label { color: #10b981; text-shadow: 0 0 10px rgba(16,185,129,0.4); }
+        .box p { font-size: 28px; color: #e5e7eb; font-weight: 700; line-height: 1.4; }
+
+        /* 精準還原 Canva 地圖排版 (完美比例 5x3 Grid) */
+        .map-wrapper {
+            background-color: #060913;
+            border: 4px dashed #1f2937;
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 15px;
+            z-index: 2;
+        }
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 20px;
+            width: 1080px;
+            height: 420px;
+            position: relative;
+        }
+        .map-node {
+            background: #111827;
+            border: 4px solid #374151;
+            color: #9ca3af;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 8px;
+            line-height: 1.5;
+            position: relative;
+            z-index: 5;
+            transition: all 0.3s ease;
+        }
+        /* 當前啟用、點亮的關卡閃爍脈衝 */
+        .map-node.active {
+            border-color: #38bdf8;
+            background: #0f172a;
+            color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56,189,248,0.4);
+            animation: pixel-pulse 1.5s infinite alternate;
+        }
+        @keyframes pixel-pulse {
+            0% { box-shadow: 0 0 5px rgba(56,189,248,0.3); }
+            100% { box-shadow: 0 0 20px rgba(56,189,248,0.7); }
+        }
+        /* BOSS 大魔王卡片 */
+        .map-node.boss {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: #1f1214;
+        }
+        .map-node.boss.active-boss {
+            background: #450a0a;
+            box-shadow: 0 0 25px rgba(239,68,68,0.8);
+            animation: boss-pulse 0.8s infinite alternate;
+        }
+        @keyframes boss-pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.03); }
+        }
+        .map-node span {
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            margin-top: 6px;
+            display: block;
+            color: #fff;
+        }
+        
+        /* 地圖背景與對接虛線 */
+        .map-line-h {
+            position: absolute;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #374151, #374151 10px, transparent 10px, transparent 20px);
+            z-index: 1;
+            top: 50%;
+            left: 100px;
+            width: 880px;
+            transform: translateY(-50%);
+        }
+        .map-line-v {
+            position: absolute;
+            width: 4px;
+            background: repeating-linear-gradient(180deg, #374151, #374151 10px, transparent 10px, transparent 20px);
+            z-index: 1;
+            left: 540px; /* 精準對齊分流 */
+            top: 70px;
+            height: 280px;
+        }
+
+        /* P15: 螢幕亂碼過度頁 (Glitch Design) */
+        .glitch-container {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #000;
+            color: #00ff00;
+            font-family: 'Press Start 2P', monospace;
+            position: relative;
+            padding: 40px;
+        }
+        .glitch-noise-bar {
+            position: absolute;
+            width: 100%;
+            height: 25px;
+            background: rgba(0, 255, 0, 0.12);
+            border-top: 2px solid #00ff00;
+            border-bottom: 2px solid #00ff00;
+            top: 40%;
+            left: 0;
+            z-index: 3;
+            animation: noise-float 4s infinite linear;
+        }
+        @keyframes noise-float {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+        /* 綠色跑馬燈終端 log (自動滾動) */
+        .glitch-marquee-panel {
+            border: 3px solid #00ff00;
+            background: #050505;
+            padding: 20px;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-radius: 8px;
+        }
+        .glitch-scroller {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-family: monospace;
+            font-size: 15px;
+            color: #00ff66;
+            line-height: 1.4;
+            animation: console-scroll 18s infinite linear;
+        }
+        @keyframes console-scroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); } 
+        }
+        .glitch-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding-left: 40px;
+            text-align: center;
+        }
+        .glitch-title {
+            font-size: 56px;
+            font-weight: 900;
+            color: #ff0055;
+            text-shadow: 4px 4px 0px #00ffcc, -4px -4px 0px #ffcc00;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            animation: shake 0.5s infinite alternate;
+        }
+        @keyframes shake {
+            0% { transform: skewX(-5deg); }
+            100% { transform: skewX(5deg); }
+        }
+
+        /* 完美浮水印 CSS 設計 - 脫離排版、微弱半透明、傾斜且 z-index 處於底層 */
+        .watermark {
+            position: absolute; 
+            font-size: 120px; 
+            font-family: 'Noto Serif TC', serif; 
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03) !important; /* 深色背景下極度微弱 */
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%) rotate(-12deg);
+            z-index: 1; /* 處於底層 */
+            pointer-events: none; /* 穿透點擊 */
+            width: 100%; 
+            text-align: center; 
+            white-space: nowrap;
+            user-select: none;
+        }
+        /* 淺色背景（隨堂考頁）的浮水印調色 */
+        .slide-question .watermark { 
+            color: rgba(0, 0, 0, 0.03) !important; 
+        }
+
+        /* 控制面板列 */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        .control-btn {
+            background-color: #1f2937;
+            border: 3px solid #4b5563;
+            color: #fff;
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.15s;
+            box-shadow: 0 4px 0 #111827;
+        }
+        .control-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 transparent;
+        }
+        .control-btn:hover {
+            background-color: #38bdf8;
+            border-color: #38bdf8;
+            color: #000;
+        }
+        .slide-counter {
+            background: rgba(0,0,0,0.6);
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: 2px solid #1f2937;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* AI 互動開導終端 */
+        .ai-terminal {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 30px;
+            text-align: left;
+            padding: 10px 0;
+        }
+        .terminal-left {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+        }
+        .terminal-right {
+            background: #03050a;
+            border: 4px solid #1f2937;
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .terminal-textarea {
+            width: 100%;
+            height: 90px;
+            background-color: #0a0d14;
+            border: 3px solid #374151;
+            border-radius: 8px;
+            color: #fff;
+            padding: 12px;
+            font-size: 18px;
+            font-family: 'Noto Sans TC', sans-serif;
+            resize: none;
+        }
+        .terminal-textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 10px rgba(56,189,248,0.2);
+        }
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .preset-btn {
+            background: #111827;
+            border: 2px solid #374151;
+            color: #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background: #1f2937;
+            color: #38bdf8;
+            border-color: #38bdf8;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            color: #fff;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(217,119,6,0.3);
+            transition: all 0.15s;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+        }
+        .terminal-output {
+            flex-grow: 1;
+            color: #38bdf8;
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 18px;
+            line-height: 1.6;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .audio-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            border-top: 1px dashed #1f2937;
+            padding-top: 10px;
+        }
+        .speech-btn {
+            background-color: #0284c7;
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .speech-btn:hover { background-color: #0369a1; }
+
+        /* 錯誤警示條 */
+        .custom-message-box {
+            position: absolute;
+            top: 20px;
+            background: #7f1d1d;
+            border: 2px solid #ef4444;
+            color: #fca5a5;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="custom-message-box" id="errorBox">錯誤訊息載入中...</div>
+
+    <!-- 點擊此容器可觸發下一步/下一句 -->
+    <div class="presentation-container" id="presentationContainer">
+        
+        <!-- P1: 攻略地圖 -->
+        <div class="slide pixel-bg active-slide">
+            <h2 class="pixel-font">STAGE 00: MISSION MAP</h2>
+            <h1 style="font-size: 50px; color: #38bdf8; font-family: 'Noto Sans TC';">建三忠畢業任務：新手村攻略地圖</h1>
+            <div class="map-wrapper">
+                <div class="map-grid">
+                    <!-- 對接連線 -->
+                    <div class="map-line-h"></div>
+                    <div class="map-line-v"></div>
+                    
+                    <!-- 第一排 -->
+                    <div></div><div></div>
+                    <div class="map-node active">A:FLOAT<span>浮潛者</span></div>
+                    <div></div><div></div>
+
+                    <!-- 第二排 -->
+                    <div class="map-node active">START:<br>NPC<span>路人甲</span></div>
+                    <div class="map-node active">LV.1:<br>DUCK<span>脆皮烤鴨</span></div>
+                    <div class="map-node active">B:AH-Q<span>阿 Q</span></div>
+                    <div class="map-node">FINAL:<br>ACTOR<span>影帝</span></div>
+                    <div class="map-node boss">BOSS:<br>DEVIL<span>大魔王</span></div>
+
+                    <!-- 第三排 -->
+                    <div></div><div></div>
+                    <div class="map-node active">C:CALC<span>計算機</span></div>
+                    <div class="map-node active">D:SAFE<span>安全牌</span></div>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- P2: 階段一：沒有靈魂的 NPC -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">MISSION 01: THE NPC</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item">ENEMY ANALYZE</div>
+                <div class="whiteboard-title reveal-item">階段一：沒有靈魂的 NPC</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：那些聰明但散漫、容易被環境影響的人。<br><br>
+                    防禦機制：<span>用「被動」來當擋箭牌。</span>活成演算法的複製品，每天刷著短影音，被動地等待環境餵養，環境給什麼你就吃什麼。
+                </div>
+            </div>
+        </div>
+
+        <!-- P3: 階段一：大字勸說 (修正 reveals 數值為 3 確保「要」能被點選浮現) -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">MISSION 01: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item">你們都有才華，但在這個快時代才華最廉價，沒有執行力的聰明，想法再多也改變不了現實。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>活成被動等待 NPC。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>當人生劇本的「主角」，不要當台下被動觀看的觀眾！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P4: 階段二：脆皮烤鴨 (完美整合浮水印，避免一般排版受影響) -->
+        <div class="slide" data-reveals="3">
+            <div class="watermark">習得性無助啦</div>
+            <h2 class="pixel-font">MISSION 02: CRACKED DUCK</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item" style="color: #fc8181; border-color: #fc8181;">DANGER STATE</div>
+                <div class="whiteboard-title reveal-item" style="color: #fc8181;">階段二：外表嘎崩脆，其實一戳就破的「脆皮烤鴨」</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：情緒看似穩定，其實一受挫就碎滿地的「玻璃心」。<br><br>
+                    防禦機制：<span>過度完美主義。</span>好像事情做不到 100 分就沒有意義，殊不知自己現在其實只有 20 分。因為太害怕面對那個只有 20 分的真實自己，所以乾脆先發制人——在事情搞砸之前，我自己先擺爛、直接放棄，這樣就能安慰自己說：「我只是沒認真，不是我能力爛。」
+                </div>
+            </div>
+        </div>
+
+        <!-- P5: 階段二：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" data-reveals="3">
+            <div class="watermark">習得性無助啦</div>
+            <h2 class="pixel-font">MISSION 02: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item" style="color: #fc8181;">用虛高的標準來當逃避練習的藉口，你永遠只會停在 20 分。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>用「追求完美」當作提早放棄的擋箭牌。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>承認自己現在只有20分，並拍拍身上的灰塵，勇敢累積到21分！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P6: 分流 A：假裝喜歡陽光的浮潛者 -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH A: THE FLOATER</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item">SUB QUEST ANALYZE</div>
+                <div class="whiteboard-title reveal-item">分流 A：假裝喜歡陽光的浮潛者</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：一直觀察環境，但習慣把真實想法藏起來，甚至為了合群而懦弱討好他人的人。<br><br>
+                    防禦機制：不只是不講話，更可怕的是盲目附和。人家說要去哪你就去哪，人家擺爛你也跟著附和，人家討厭誰跟你沒關係你也要跟著討厭？？<span>說穿了，你就是對自己極度不自信，沒膽量去扛自己的人生與判斷。</span>因為害怕別人會生氣、害怕大家不跟你玩，你就主動放棄了自己的發言權與獨特性，寄生在別人的大腦裡。
+                </div>
+            </div>
+        </div>
+
+        <!-- P7: 分流 A：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH A: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item">討好和盲從不是善良，那是對自己人生的鄉愿與不負責。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>因為懦弱討好，而閹割了自己的發言權。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>勇敢點亮人生的「已讀」，世界需要聽到你真正獨立的聲音！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P8: 分流 B：精神勝利法大師：阿 Q -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH B: MASTER AH-Q</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item">SUB QUEST ANALYZE</div>
+                <div class="whiteboard-title reveal-item">分流 B：精神勝利法大師：阿 Q</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：那些短視近利、不願意付出大努力，就用小努力麻痺自己，沉溺在舒適圈的人。<br><br>
+                    防禦機制：<span>因為沒能力追求大確幸，只好用「無止盡的小確幸」來麻痺自己。</span>不敢面對未來、不敢挑戰夢想，選擇打打小工，拿點小錢改改車、打打手遊就覺得「這樣就很好了」，用虛假的知足當作向下妥協的遮羞布，假裝自己看淡名利，其實只是逃避努力。
+                </div>
+            </div>
+        </div>
+
+        <!-- P9: 分流 B：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH B: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item">用廉價的娛樂 and 短暫的滿足來填補未來的空虛，你只是在慢性自殺。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>用「打工改車小確幸」當作逃避大夢想的避風港。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>認清這不是知足，是認輸！請誠實面對遺憾，勇敢去撞擊更有高度的未來！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P10: 精打細算的「計算機」 -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH C: THE CALCULATOR</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item">SUB QUEST ANALYZE</div>
+                <div class="whiteboard-title reveal-item">分流 C：精打細算的「計算機」</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：太重利益什麼都要有好處、自以為看清世界規則卻沒看清人心。<br><br>
+                    防禦機制：<span>只在乎精準的投資報酬率。</span>「這比賽穩贏？那我才要參加。」這件事有沒有學分？有沒有獎勵？有沒有錢？能加幾分？如果沒有，老子一秒鐘都不想浪費。你們把聰明變成了算計，把每段關係都當成買賣，卻忘了世界運行的底層邏輯，其實是「信任」與「情感」。
+                </div>
+            </div>
+        </div>
+
+        <!-- P11: 精打細算的「計算機」：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH C: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item">見縫插針、投機取巧，只看眼前利益做事的人，絕對走不遠。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>讓聰明變成了算計，這世界沒人想跟純粹的利益怪獸合作。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>明白有些不計回報的傻勁與坦蕩，才是最高級的成功！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P12: 分流 D：自我設限的「安全牌」 -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH D: THE SAFE CARD</h2>
+            <div class="whiteboard-card">
+                <div class="card-header-badge reveal-item">SUB QUEST ANALYZE</div>
+                <div class="whiteboard-title reveal-item">分流 D：自我設限的「安全牌」</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：明明有實力，卻嚴重低估自己能力、害怕面對挑戰的人。<br><br>
+                    防禦機制：<span>因為極度害怕失敗，所以永遠只選「最簡單、最不會出錯」的選項。</span>遇到了稍微有難度的挑戰，第一反應就是「這我一定不行」、「我沒那個天賦」，急著用自我貶低來當作不跨出舒適圈的擋箭牌。你以為你在保護自己，其實你只是在親手拿剪刀剪斷自己的翅膀。
+                </div>
+            </div>
+        </div>
+
+        <!-- P13: 分流 D：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" data-reveals="3">
+            <h2 class="pixel-font">BRANCH D: BREAK THROUGH</h2>
+            <div class="persuasion-title reveal-item">你從不挑戰上限，你就永遠不知道自己可以飛多高。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>因為害怕失敗，就習慣性地低估自己、推開挑戰。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>相信自己的底氣，勇敢迎戰！你的能力遠比你想像的還要強大。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P14: 攻略地圖 (合流準備打魔王) -->
+        <div class="slide pixel-bg">
+            <h2 class="pixel-font" style="color: #ef4444;">STAGE 99: BOSS APPROACHING</h2>
+            <h1 style="font-size: 50px; color: #ef4444; font-family: 'Noto Sans TC';">四路分流整合：開啟最終魔王關卡</h1>
+            <div class="map-wrapper" style="border-color: #ef4444;">
+                <div class="map-grid">
+                    <!-- 連接線轉為警戒紅 -->
+                    <div class="map-line-h" style="background: repeating-linear-gradient(90deg, #ef4444, #ef4444 10px, transparent 10px, transparent 20px);"></div>
+                    <div class="map-line-v" style="background: repeating-linear-gradient(180deg, #ef4444, #ef4444 10px, transparent 10px, transparent 20px);"></div>
+                    
+                    <!-- 第一排 -->
+                    <div></div><div></div>
+                    <div class="map-node" style="opacity: 0.3;">A:FLOAT</div>
+                    <div></div><div></div>
+
+                    <!-- 第二排 -->
+                    <div class="map-node" style="opacity: 0.3;">START:<br>NPC</div>
+                    <div class="map-node" style="opacity: 0.3;">LV.1:<br>DUCK</div>
+                    <div class="map-node" style="opacity: 0.3;">B:AH-Q</div>
+                    <div class="map-node active" style="border-color: #ef4444; color: #ef4444; background: #220b0e;">FINAL:<br>ACTOR<span>影帝</span></div>
+                    <div class="map-node boss active-boss">BOSS:<br>READY<span>決戰</span></div>
+
+                    <!-- 第三排 -->
+                    <div></div><div></div>
+                    <div class="map-node" style="opacity: 0.3;">C:CALC</div>
+                    <div class="map-node" style="opacity: 0.3;">D:SAFE</div>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- P15: 螢幕變成亂碼的過度動畫幀頁面 -->
+        <div class="slide" style="padding: 0; background: #000;">
+            <div class="glitch-container">
+                <!-- 復古掃描線雜訊條 -->
+                <div class="glitch-noise-bar"></div>
+                
+                <!-- 綠色跑馬燈終端 log (自動滾動) -->
+                <div class="glitch-marquee-panel">
+                    <div class="glitch-scroller" id="marqueeConsole">
+                        <div>&gt; SYSTEM BOOT: ADVENTURE_COMPILING_RUN...</div>
+                        <div>&gt; CORE_STATE_DETECTION: 99.8% ACCURATE</div>
+                        <div>&gt; WARNING: HIGH SECURITY THREAT DETECTED!</div>
+                        <div>&gt; ATTEMPTING TO DECRYPT "ACTOR_MASK.EXE"</div>
+                        <div>&gt; ---------------------------------------</div>
+                        <div>&gt; "成績？我不在意啦。" -- STATUS: FALSE</div>
+                        <div>&gt; "未來工作？船到橋頭自然直啦。" -- ERR_CODE_02</div>
+                        <div>&gt; "證照？才丙級我才不要考咧。" -- DEFENSE_ACTIVE</div>
+                        <div>&gt; "反正我爸怎樣、我朋友多厲害。" -- INT_SELF_EMPTY</div>
+                        <div>&gt; ---------------------------------------</div>
+                        <div>&gt; CRITICAL EXCEPTION IN USER IDENTITY CHIP:</div>
+                        <div>&gt; SYSTEM FOUND 0% REAL_SELF IN DATABASE.</div>
+                        <div>&gt; INJECTING COMPILER: TRUTH_DETECTION_3.0</div>
+                        <div>&gt; SUCCESS: ALL DEFENSES BYPASSED.</div>
+                        <div>&gt; SHUTTING DOWN TEMPORARY ACTING CHANNELS.</div>
+                        <div>&gt; FORCE OPENING FINAL STAGE...</div>
+                        <!-- 以下重複內容，供滾動循環銜接 -->
+                        <div>&gt; SYSTEM BOOT: ADVENTURE_COMPILING_RUN...</div>
+                        <div>&gt; CORE_STATE_DETECTION: 99.8% ACCURATE</div>
+                        <div>&gt; WARNING: HIGH SECURITY THREAT DETECTED!</div>
+                        <div>&gt; ATTEMPTING TO DECRYPT "ACTOR_MASK.EXE"</div>
+                        <div>&gt; "成績？我不在意啦。" -- STATUS: FALSE</div>
+                        <div>&gt; "未來工作？船到橋頭自然直啦。" -- ERR_CODE_02</div>
+                        <div>&gt; SYSTEM FOUND 0% REAL_SELF IN DATABASE.</div>
+                        <div>&gt; FORCE OPENING FINAL STAGE...</div>
+                    </div>
+                </div>
+                
+                <div class="glitch-right">
+                    <div class="glitch-title">GLITCH_</div>
+                    <div class="glitch-sub">
+                        SYSTEM DETECTED FORCE OVERLOAD<br>
+                        <span style="color: #ff0055;">[ 強制侵入最終關卡：防禦碎裂 ]</span><br><br>
+                        正在解鎖大魔王真實檔案...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- P16: 最終BOSS：影帝 -->
+        <div class="slide" style="background-color: #120305; border: 4px solid #ef4444;" data-reveals="3">
+            <h2 class="pixel-font" style="color: #ef4444;">FINAL MISSION: THE BOSS</h2>
+            <div class="whiteboard-card" style="border-color: #ef4444; background: #1a080a;">
+                <div class="card-header-badge reveal-item" style="color: #ef4444; border-color: #ef4444;">BOSS FILE</div>
+                <div class="whiteboard-title reveal-item" style="color: #ef4444;">最終 BOSS：影帝級防禦大師</div>
+                <div class="whiteboard-text reveal-item">
+                    本質：過度在意別人眼光，武裝到毫無破綻的人。<br><br>
+                    防禦機制：<span>演戲。</span>「成績？我不在意」、「人際關係？隨便啦」、「未來工作？沒關係啦船到橋頭自然直」、「證照？才丙級我才不要考」——其實本質就是能力不夠，怕認真了還輸會很丟臉。他們還很會演「自己很好」，開口閉口都是「隨便啦，反正我爸怎樣、我媽怎樣、我朋友多厲害」，拿各種別人來說嘴、來貼金，但一刀切開，裡面空空如也，沒有一個是你自己。
+                </div>
+            </div>
+        </div>
+
+        <!-- P17: 最終BOSS：大字勸說 (修正 reveals 數值為 3) -->
+        <div class="slide" style="background-color: #120305; border: 4px solid #ef4444;" data-reveals="3">
+            <h2 class="pixel-font" style="color: #ef4444;">FINAL MISSION: DEFEATED</h2>
+            <div class="persuasion-title reveal-item" style="color: #ef4444;">假裝不在乎，醫不好你心中的遺憾；拿別人的厲害來炫耀，更撐不起你自己的未來。</div>
+            <div class="comparison-area">
+                <div class="box dont reveal-item">
+                    <div class="label">不要</div>
+                    <p>用演戲來逃避現實，用別人的名號與無所謂來偽裝自己。</p>
+                </div>
+                <div class="box do reveal-item">
+                    <div class="label">要</div>
+                    <p>摘下面具。誠實面對自己的能力，承認自己的在乎，才是真正的勇敢！</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- P18: 成功通關 -->
+        <div class="slide pixel-bg">
+            <h2 class="pixel-font" style="color: #22c55e; font-size: 40px; margin-bottom: 30px;">🏆 GAME CLEAR!</h2>
+            <h1 style="font-size: 84px; color: #22c55e; letter-spacing: 4px;">恭喜通關 新手村任務</h1>
+            <p style="font-size: 38px; color: #e5e7eb; max-width: 900px; line-height: 1.6; margin-top: 40px; font-family: 'Noto Serif TC'; font-weight: 900;">
+                帶上責任心，摘下面具，<br>
+                你們已經打敗了過去的防禦武裝。<br>
+                接下來，去開創屬於你自己的真實遊戲吧！
+            </p>
+        </div>
+
+        <!-- P19: AI 互動導師破防開導終端機 -->
+        <div class="slide pixel-bg" style="border: 8px solid #f59e0b;">
+            <h2 class="pixel-font" style="color: #f59e0b;">SECRET QUEST: ✨ AI 導師破防開導終端機 ✨</h2>
+            <div class="ai-terminal">
+                <div class="terminal-left">
+                    <h1 style="font-size: 40px; color: #fff; text-align: left;">有什麼想跟導師說的？</h1>
+                    <p style="font-size: 16px; color: #9ca3af; text-align: left;">輸入你在新手村卡關的窘境（例如考太爛、想逃避、愛算計等），讓 AI 導師給你來一發震撼教育！</p>
+                    
+                    <textarea class="terminal-textarea" id="studentInput" placeholder="在此輸入你的困境，或點擊下方快選按鈕..."></textarea>
+                    
+                    <div class="preset-buttons">
+                        <button class="preset-btn" onclick="setPreset('我考了20分，我想直接放棄，反正我能力就爛。')">烤鴨：段考20分想放棄</button>
+                        <button class="preset-btn" onclick="setPreset('大家都在擺爛，我也跟著不讀，反正大家都一樣。')">浮潛者：想合群不讀書</button>
+                        <button class="preset-btn" onclick="setPreset('這張證照對我沒學分，我連考都不想考，浪費時間。')">計算機：沒好處不要做</button>
+                        <button class="preset-btn" onclick="setPreset('我覺得我自己不是讀書的料，我不可能考上好學校。')">安全牌：自我設限放棄</button>
+                    </div>
+                    
+                    <button class="action-btn" id="generateAdviceBtn" onclick="runGeminiQuest()">
+                        ✨ 啟動 AI 導師開導 ✨
+                    </button>
+                </div>
+                
+                <div class="terminal-right">
+                    <div class="pixel-font" style="font-size: 14px; color: #f59e0b; margin-bottom: 12px; border-bottom: 2px solid #1f2937; padding-bottom: 8px;">
+                        SYSTEM.OUT: 導師語音對話終端
+                    </div>
+                    <div class="terminal-output" id="terminalOutput">
+&gt; 終端機就緒。
+&gt; 請輸入你的防禦心理，讓我戳破你的遮羞布！
+                    </div>
+                    
+                    <div class="audio-ctrl" id="audioSection" style="display: none;">
+                        <button class="speech-btn" id="playAudioBtn" onclick="playGeminiVoice()">
+                            ✨ 聽取導師語音 ✨
+                        </button>
+                        <p style="font-size: 13px; color: #6b7280; font-family: 'Press Start 2P', cursive;">STATUS: AUDIO READY</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 播放器控制鈕 -->
+        <div class="controls">
+            <button class="control-btn" id="prevBtn" onclick="prevStep()">&lt; PREV</button>
+            <div class="slide-counter" id="slideNum">SLIDE 01 / 19</div>
+            <button class="control-btn" id="nextBtn" onclick="nextStep()">NEXT &gt;</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 投影片與句子步進 (Step-by-Step) 核心邏輯 ---
+        let currentSlideIndex = 0;
+        let currentRevealIndex = 0; // 當前投影片已顯現句子的數量
+        const slides = document.querySelectorAll('.slide');
+        const slideNumEl = document.getElementById('slideNum');
+        const container = document.getElementById('presentationContainer');
+
+        // 初始化投影片
+        function initPresentation() {
+            updateSlides();
+        }
+
+        // 核心更新視圖函式
+        function updateSlides() {
+            slides.forEach((slide, idx) => {
+                if (idx === currentSlideIndex) {
+                    slide.classList.add('active-slide');
+                    // 檢查這張 slide 是否有句子需要逐步顯現
+                    const maxReveals = slide.getAttribute('data-reveals');
+                    const revealItems = slide.querySelectorAll('.reveal-item');
+                    
+                    if (maxReveals) {
+                        // 初始化或重置 revealItems 的顯示狀態
+                        revealItems.forEach((item, itemIdx) => {
+                            if (itemIdx < currentRevealIndex) {
+                                item.classList.add('revealed');
+                            } else {
+                                item.classList.remove('revealed');
+                            }
+                        });
+                    } else {
+                        // 如果不含 data-reveals，確保底下所有 reveal-item 直接顯示
+                        revealItems.forEach(item => item.classList.add('revealed'));
+                    }
+                } else {
+                    slide.classList.remove('active-slide');
+                }
+            });
+            slideNumEl.textContent = `SLIDE ${(currentSlideIndex + 1).toString().padStart(2, '0')} / ${slides.length.toString().padStart(2, '0')}`;
+        }
+
+        // 前進一步：可能顯現下一句，也可能切換到下一頁
+        function nextStep() {
+            const activeSlide = slides[currentSlideIndex];
+            const maxReveals = activeSlide.getAttribute('data-reveals');
+
+            if (maxReveals) {
+                const total = parseInt(maxReveals, 10);
+                if (currentRevealIndex < total) {
+                    currentRevealIndex++;
+                    updateSlides();
+                    return; // 成功顯示下一句，停留在當前頁
+                }
+            }
+
+            // 否則，正常切換至下一張 Slide
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                currentRevealIndex = 0; // 重置下一頁的句子索引
+                // 如果下一頁有 data-reveals，預設只顯現第 0 或第 1 句（這裡初始化為 0 句，點擊後才出現第一句）
+                // 為了流暢感，我們讓它進入新頁面時，第 1 個句子直接展示，所以設為 1
+                const nextSlide = slides[currentSlideIndex];
+                if (nextSlide.getAttribute('data-reveals')) {
+                    currentRevealIndex = 1; 
+                }
+                updateSlides();
+            }
+        }
+
+        // 後退一步
+        function prevStep() {
+            const activeSlide = slides[currentSlideIndex];
+            const maxReveals = activeSlide.getAttribute('data-reveals');
+
+            if (maxReveals && currentRevealIndex > 1) {
+                currentRevealIndex--;
+                updateSlides();
+                return; // 回退一個句子
+            }
+
+            // 否則，回退到上一張 Slide
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                // 將上一頁設定為「完全顯現所有句子」的狀態
+                const prevSlide = slides[currentSlideIndex];
+                const prevMax = prevSlide.getAttribute('data-reveals');
+                if (prevMax) {
+                    currentRevealIndex = parseInt(prevMax, 10);
+                } else {
+                    currentRevealIndex = 0;
+                }
+                updateSlides();
+            }
+        }
+
+        // --- 事件綁定：全螢幕點擊轉場 ---
+        container.addEventListener('click', (e) => {
+            // 排除點擊控制按鈕、文字輸入區與快選按鈕的干擾
+            if (
+                e.target.closest('.controls') || 
+                e.target.closest('.terminal-textarea') || 
+                e.target.closest('.preset-btn') || 
+                e.target.closest('.action-btn') || 
+                e.target.closest('.speech-btn')
+            ) {
+                return;
+            }
+            nextStep();
+        });
+
+        // 鍵盤左右鍵控制
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'TEXTAREA') return;
+            
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            }
+        });
+
+        // --- 互動預設文字 ---
+        function setPreset(text) {
+            document.getElementById('studentInput').value = text;
+        }
+
+        // --- GEMINI API 串接與語音 ---
+        const apiKey = ""; // 執行環境自動注入
+        let latestGeneratedText = "";
+        let audioPlayer = null;
+
+        function showError(msg) {
+            const errorBox = document.getElementById('errorBox');
+            errorBox.textContent = msg;
+            errorBox.style.display = 'block';
+            setTimeout(() => {
+                errorBox.style.display = 'none';
+            }, 5000);
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                } catch (e) {}
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            throw new Error("API 請求重試 5 次失敗。");
+        }
+
+        async function runGeminiQuest() {
+            const studentInput = document.getElementById('studentInput').value.trim();
+            const terminalOutput = document.getElementById('terminalOutput');
+            const generateAdviceBtn = document.getElementById('generateAdviceBtn');
+            const audioSection = document.getElementById('audioSection');
+
+            if (!studentInput) {
+                showError("請輸入你的困境或選擇預設按鈕！");
+                return;
+            }
+
+            generateAdviceBtn.disabled = true;
+            generateAdviceBtn.textContent = "✨ 導師正在調配心靈雞湯中... ✨";
+            terminalOutput.innerHTML = "> 正在連線至建三忠導師大腦...\n> 正在粉碎學生的防禦機制...\n";
+            audioSection.style.display = 'none';
+
+            const systemPrompt = `
+You are the legendary class mentor of "Chien San Chung" (建三忠). You are deeply insightful, humorous, and possess a sharp tongue but a heart of gold (刀子嘴豆腐心). You speak directly to the student's soul, tearing apart their emotional defense mechanisms but rebuilding their confidence.
+
+Your key concepts from past teachings:
+- "沒有靈魂的 NPC": passive, waits to be fed by algorithms, lacks agency.
+- "外表嘎崩脆，其實一戳就破的脆皮烤鴨": false perfectionism. Fears showing that they only score 20 points, so they give up first to claim "I just didn't try, not that I'm bad." (Learned helplessness / 習得性無助).
+- "假裝喜歡陽光的浮潛者": floating on top with everyone but head underwater, blindly conforming because of fear of being disliked or isolated. Lacks confidence to take responsibility for their own path.
+- "精神勝利法大師阿Q": uses small comforts (part-time jobs, modifying scooters, mobile games) to escape high-effort dreams. It's not satisfaction, it's surrender!
+- "精打細算的計算機": only acts when there is exact reward (credits, money, points). Forgets that the base of the world is trust and relationship.
+- "自我設限的安全牌": hides in comfort zones, refuses to face challenges because they fear failing.
+- "影帝級防禦大師": acts like they don't care about grades/certificates, but is empty inside, bragging about parents or friends instead of their own achievements.
+
+When a student gives you a situation or a worry, you must:
+1. Identify which defensive type (NPC, Duck, Floater, Ah-Q, Calculator, Safe Card, or Actor) they are acting like.
+2. Directly and humorously call them out! (e.g., "你這隻脆皮烤鴨又在假裝追求完美了對不對？")
+3. Tell them how they are escaping (e.g., "考20分不可恥，可恥的是用不認真當擋箭牌").
+4. Give them a practical, tough-love advice (e.g., "別管100分了，給我拍拍灰塵，今天從20分累積到21分！").
+5. Keep the response punchy, highly colloquial, in Traditional Chinese (Taiwan phrasing), within 3-5 sentences.
+`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: studentInput }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (responseText) {
+                    latestGeneratedText = responseText;
+                    typeWriter(terminalOutput, `> 導師來開導你了：\n\n${responseText}`);
+                    audioSection.style.display = 'flex';
+                } else {
+                    throw new Error("無效的 API 回應");
+                }
+            } catch (err) {
+                showError("與 AI 導師連線中斷：" + err.message);
+                terminalOutput.textContent = "> 連線超時，導師可能去買星巴克特大杯熱拿鐵不加糖了。請重試！";
+            } finally {
+                generateAdviceBtn.disabled = false;
+                generateAdviceBtn.textContent = "✨ 啟動 AI 導師開導 ✨";
+            }
+        }
+
+        function typeWriter(element, text, index = 0) {
+            if (index === 0) element.textContent = "";
+            if (index < text.length) {
+                element.textContent += text.charAt(index);
+                index++;
+                setTimeout(() => typeWriter(element, text, index), 25);
+            }
+        }
+
+        async function playGeminiVoice() {
+            const playAudioBtn = document.getElementById('playAudioBtn');
+            if (!latestGeneratedText) return;
+
+            playAudioBtn.disabled = true;
+            playAudioBtn.textContent = "✨ 導師開嗓中... ✨";
+
+            const cleanText = latestGeneratedText.replace(/[✨\*>#\-]/g, ''); 
+            const speakPrompt = `Say in a persuasive, caring but authoritative teacher voice: ${cleanText}`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: speakPrompt }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Puck" } 
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const audioDataB64 = result.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+                if (audioDataB64) {
+                    const wavBlob = convertPCMToWAV(audioDataB64, 24000); 
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    if (audioPlayer) audioPlayer.pause();
+                    audioPlayer = new Audio(audioUrl);
+                    audioPlayer.play();
+                } else {
+                    throw new Error("無法提取語音數據");
+                }
+            } catch (err) {
+                showError("語音合成失敗：" + err.message);
+            } finally {
+                playAudioBtn.disabled = false;
+                playAudioBtn.textContent = "✨ 聽取導師語音 ✨";
+            }
+        }
+
+        function convertPCMToWAV(base64Data, sampleRate) {
+            const buffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0)).buffer;
+            const pcmData = new Int16Array(buffer);
+            const wavBuffer = new ArrayBuffer(44 + pcmData.length * 2);
+            const view = new DataView(wavBuffer);
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.length * 2, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); 
+            view.setUint16(20, 1, true); 
+            view.setUint16(22, 1, true); 
+            view.setUint32(24, sampleRate, true); 
+            view.setUint32(28, sampleRate * 2, true); 
+            view.setUint16(32, 2, true); 
+            view.setUint16(34, 16, true); 
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcmData.length * 2, true);
+
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(44 + i * 2, pcmData[i], true);
+            }
+            return new Blob([wavBuffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // 初始化
+        window.onload = () => {
+            initPresentation();
+        };
+    </script>
+</body>
+</html>
